@@ -1,5 +1,7 @@
 # zay-birthday ♥
 
+**live at [zaynub-birthday.vercel.app](https://zaynub-birthday.vercel.app)**
+
 a little birthday crossword for zaynub, made to look like filet crochet: red thread on white linen, lace around the edges, and a light oak frame around the whole thing.
 
 every answer is something she loves (her cat, old fashioneds, bollywood, new york, deep talks, ganni and more). solve a set of clues and its picture stitches itself in. finish the whole grid and you get a surprise.
@@ -40,7 +42,7 @@ npx vercel
 
 or push the repo to github and import it at vercel.com. it'll redeploy every time you push.
 
-once it has an address, swap the `og:image` tag near the top of `index.html` to the full link (like `https://your-site.vercel.app/og.png`). texts and socials need the full link to show the preview card.
+if the address ever changes, update the `og:url` and `og:image` tags near the top of `index.html` too. texts and socials need the full link to show the preview card.
 
 ---
 
