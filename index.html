@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="cherry">
 <head>
 <meta charset="utf-8">
 <title>happy birthday zaynub ♥</title>
@@ -25,18 +25,19 @@
   --wine:#b8aa9c;--deep:#4a3a2e;--ink:#2e241c;--soft:#6e5f52;--done:#7d6e62;--done2:#a09080;--pale:#f1ebe5;--line:#ddd3c9;--hl:#dcd0c4;--hl2:#f1ebe5;
   --ghost:#e9e2db;--pencil:#a08c7c;--mesh:#9c8a7a;--thread:#ffffff;--mount:#6e5f52;--mount-hi:#7a6a5c;--mount-lo:#625447;--mount-sh:#0008;--shadow:#3a2a1c80;--hover:#5a4838}
 /* white cloth, red thread: the same design in five reds */
-body[data-theme=cherry]{--wine:#ffffff;--deep:#a01428;--ink:#3a0d14;--soft:#9a5a62;--done:#c48a92;--done2:#c48a92;--pale:#fbecee;--line:#f0d5d9;--hl:#f6c6cd;--hl2:#fdeef0;
+html[data-theme=cherry]{--wine:#ffffff;--deep:#a01428;--ink:#3a0d14;--soft:#9a5a62;--done:#c48a92;--done2:#c48a92;--pale:#fbecee;--line:#f0d5d9;--hl:#f6c6cd;--hl2:#fdeef0;
   --ghost:#f6dfe2;--pencil:#dc8f9a;--mesh:#dca0a8;--thread:#a01428;--mount:#f7f2f1;--mount-hi:#fbf8f7;--mount-lo:#f0e9e8;--mount-sh:#0000001f;--shadow:#5a1a2440;--hover:#820f20}
-body[data-theme=scarlet]{--wine:#ffffff;--deep:#d1202f;--ink:#3d0c10;--soft:#a35a5f;--done:#d68d93;--done2:#d68d93;--pale:#fdeced;--line:#f5d3d6;--hl:#f9c4c8;--hl2:#feefef;
+html[data-theme=scarlet]{--wine:#ffffff;--deep:#d1202f;--ink:#3d0c10;--soft:#a35a5f;--done:#d68d93;--done2:#d68d93;--pale:#fdeced;--line:#f5d3d6;--hl:#f9c4c8;--hl2:#feefef;
   --ghost:#f9dfe1;--pencil:#e9919a;--mesh:#efa7ad;--thread:#d1202f;--mount:#f7f2f1;--mount-hi:#fbf8f7;--mount-lo:#f0e9e8;--mount-sh:#0000001f;--shadow:#6a181f40;--hover:#b01a27}
-body[data-theme=rose]{--wine:#ffffff;--deep:#c0344f;--ink:#3d1019;--soft:#a05c6b;--done:#d38d9c;--done2:#d38d9c;--pale:#fcedf0;--line:#f2d5dc;--hl:#f7c7d1;--hl2:#fdeff2;
+html[data-theme=rose]{--wine:#ffffff;--deep:#c0344f;--ink:#3d1019;--soft:#a05c6b;--done:#d38d9c;--done2:#d38d9c;--pale:#fcedf0;--line:#f2d5dc;--hl:#f7c7d1;--hl2:#fdeff2;
   --ghost:#f7e0e5;--pencil:#e092a2;--mesh:#e9aab7;--thread:#c0344f;--mount:#f8f2f2;--mount-hi:#fcf8f8;--mount-lo:#f1e9ea;--mount-sh:#0000001f;--shadow:#5c1a2a40;--hover:#a12a42}
-body[data-theme=brick]{--wine:#ffffff;--deep:#a3362a;--ink:#3a1610;--soft:#9a6158;--done:#c79388;--done2:#c79388;--pale:#fbefec;--line:#efd8d3;--hl:#f3cdc5;--hl2:#fcf1ee;
+html[data-theme=brick]{--wine:#ffffff;--deep:#a3362a;--ink:#3a1610;--soft:#9a6158;--done:#c79388;--done2:#c79388;--pale:#fbefec;--line:#efd8d3;--hl:#f3cdc5;--hl2:#fcf1ee;
   --ghost:#f4e2de;--pencil:#d49a8f;--mesh:#e0b0a7;--thread:#a3362a;--mount:#f7f3f1;--mount-hi:#fbf9f7;--mount-lo:#f0eae7;--mount-sh:#0000001f;--shadow:#55201840;--hover:#862b21}
-body[data-theme=garnet]{--wine:#ffffff;--deep:#8e1b2c;--ink:#2e0a10;--soft:#8c5a61;--done:#b98a91;--done2:#b98a91;--pale:#f8ecee;--line:#ead3d7;--hl:#efc6cc;--hl2:#fbeff1;
+html[data-theme=garnet]{--wine:#ffffff;--deep:#8e1b2c;--ink:#2e0a10;--soft:#8c5a61;--done:#b98a91;--done2:#b98a91;--pale:#f8ecee;--line:#ead3d7;--hl:#efc6cc;--hl2:#fbeff1;
   --ghost:#f1dfe2;--pencil:#c98e97;--mesh:#d8a9b0;--thread:#8e1b2c;--mount:#f6f2f1;--mount-hi:#fbf8f7;--mount-lo:#efe9e8;--mount-sh:#0000001f;--shadow:#4a121c40;--hover:#731524}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;min-height:100%}
+html{background:var(--wine)}
 body{background-color:var(--wine);color:var(--ink);font:17px/1.4 "Josefin Sans","Century Gothic",sans-serif;overflow-x:clip}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
 header{text-align:center;padding:4px 12px 14px}
@@ -219,7 +220,7 @@ const COLS = 10, ROWS = 12, C = 10, B = 6;   // most squares across/down, blocks
 const MOST = 14;                             // most answers in one puzzle
 const X = 'fill', CLOTH = '#ffffff';
 const THEME = 'cherry';                      // taupe, cherry, scarlet, rose, brick or garnet; ?theme=name in the address overrides it
-document.body.dataset.theme = new URLSearchParams(location.search).get('theme') || THEME;
+document.documentElement.dataset.theme = new URLSearchParams(location.search).get('theme') || THEME;   // the <html> tag starts on cherry too, so the first paint is right
 const tc = n => getComputedStyle(document.body).getPropertyValue(n).trim();
 let GHOST, PENCIL, WINE, HL, HL2, THREAD, MESH;
 const readTheme = () => { GHOST = tc('--ghost'); PENCIL = tc('--pencil'); WINE = tc('--deep'); HL = tc('--hl'); HL2 = tc('--hl2'); THREAD = tc('--thread'); MESH = tc('--mesh'); };
