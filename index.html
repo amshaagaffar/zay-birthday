@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Zaynub's crossword</title>
+<meta name="claude:search" content="A small crossword puzzle drawn as a filet crochet chart: wine-coloured blocks on open white mesh, with a cat in a flower basket. Answer the clues by typing or with the on-screen keys; every solved answer fills in a small picture, and finishing reveals a birthday message. Also looks like a cross-stitch or lace pattern.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light;--wine:#6b1c30;--deep:#4f1222;--cloth:#fdfaf3;--white:#fffaf0;--gold:#ecc46c}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{background-color:var(--wine);color:var(--white);font:17px/1.4 "Josefin Sans","Century Gothic",sans-serif;overflow-x:clip;
+  background-image:repeating-linear-gradient(0deg,#0002 0 22px,#0000 22px 44px),repeating-linear-gradient(90deg,#0002 0 22px,#0000 22px 44px)}
+h1,.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+main{display:flex;flex-direction:column;align-items:center;gap:20px;padding:20px 8px 0}
+/* eyelet trim: scalloped edge with a hole punched in every scallop */
+.drop{filter:drop-shadow(0 8px 14px #2a0812a0)}
+.lace{--s:24px;padding:21px;background:var(--white);
+  --m:radial-gradient(circle,#0000 3.2px,#000 3.8px 11.4px,#0000 12px) 0 0/var(--s) var(--s) round,linear-gradient(#000 0 0) center/calc(100% - 35px) calc(100% - 35px) no-repeat;
+  -webkit-mask:var(--m);mask:var(--m)}
+.cloth{position:relative;background:var(--cloth);line-height:0}
+#top{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#pad{position:absolute;touch-action:manipulation;cursor:pointer;outline-offset:2px;-webkit-user-select:none;user-select:none}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#dock{width:100%;max-width:760px;padding:0 12px}
+#bar{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px;background:var(--white);color:var(--deep);border-radius:6px;padding:6px}
+#bar p{margin:0;min-height:3.9em;display:flex;flex-direction:column;justify-content:center;font-size:19px;line-height:1.25;text-align:center}
+#which{font-size:15px;font-weight:600}
+#say{margin:8px 0 0;min-height:1.4em}
+button{font:600 16px/1 "Josefin Sans","Century Gothic",sans-serif;min-height:44px;color:var(--white);background:var(--deep);border:2px dashed #e3b3a6;border-radius:6px;cursor:pointer;padding:4px 16px 0;touch-action:manipulation}
+button:hover{background:#3b0b18}
+#bar button{padding:0;background:none;border:0;color:var(--deep)}#bar button:hover{background:#f3dcd4}
+nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+#keys{display:none}
+#clues{width:100%;max-width:760px;padding:0 12px 24px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 28px}
+h2{font-size:22px;font-weight:600;margin:0 0 4px;padding-left:8px}
+ol{list-style:none;margin:0;padding:0}
+#clues button{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;width:100%;text-align:left;font-weight:400;font-size:17px;line-height:1.3;background:none;border:0;padding:9px 8px 6px}
+#clues button:hover{background:#0003}#clues button.now{background:var(--white);color:var(--deep)}
+#clues button.on{color:#d39c90}#clues button.now.on{color:#8d4a55}
+#pause{display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}#pause svg{margin-top:-3px}.play,.paused .bars{display:none}.paused .play{display:block}
+.pop{position:relative}.pop>button{width:100%}
+.menu{position:absolute;bottom:calc(100% + 6px);left:0;z-index:5;width:180px;background:var(--white);border-radius:6px;padding:6px;box-shadow:0 6px 20px #2a0812a0}
+.menu button{display:block;width:100%;background:none;border:0;color:var(--deep);text-align:left;padding:4px 12px 0}.menu button:hover{background:#f3dcd4}
+#auto{border-top:1px solid #dcbcb2;border-radius:0}#auto::after{content:"off";float:right;font-weight:400}#auto[aria-checked=true]::after{content:"on";font-weight:600}
+#cover{display:none;position:absolute;inset:0;place-items:center;background:var(--cloth);line-height:1}.paused #cover{display:grid}.paused #clue{visibility:hidden}.paused #clues span{filter:blur(6px)}
+#view,.done #pause,.done .pop,.done #clear,.done #prev,.done #next{display:none}.done #view{display:block}.done #bar{grid-template-columns:minmax(0,1fr)}.done #clues button{cursor:default}
+@media(max-width:599px){
+  main{padding-top:12px;gap:14px}
+  .lace{padding:17px;--s:20px;--m:radial-gradient(circle,#0000 2.6px,#000 3.2px 9.4px,#0000 10px) 0 0/var(--s) var(--s) round,linear-gradient(#000 0 0) center/calc(100% - 28px) calc(100% - 28px) no-repeat}
+  #clues{grid-template-columns:minmax(0,1fr);gap:16px}
+}
+@media(max-width:599px),(pointer:coarse) and (max-width:1059px){
+  main{padding-inline:0}
+  #dock{position:sticky;bottom:0;order:3;max-width:none;background:var(--deep);padding:6px 6px max(8px,env(safe-area-inset-bottom));box-shadow:0 -4px 14px #2a081280}
+  #bar{padding:2px}#bar p{font-size:17px;min-height:3.7em}
+  #say{font-size:15px;margin:4px 6px 0}
+  #say:empty{display:none}
+  nav{gap:6px;margin-top:6px}nav>*{flex:1 1 auto}nav button{font-size:15px;padding-inline:7px;min-height:40px;border-width:1px}#pause{justify-content:center}.menu button{min-height:44px;padding-inline:12px}
+  #keys{display:grid;gap:5px;margin-top:6px}#keys div{display:flex;justify-content:center;gap:4px}
+  #keys button{flex:0 1 9.4%;padding:3px 0 0;font-size:19px;background:var(--white);color:var(--deep);border:0;min-height:44px}
+  #keys button:active{background:#f0b3ab}#keys .del{flex-basis:14%;display:grid;place-items:center;padding:0}
+  .done #keys{display:none}
+}
+@media(min-width:1060px){
+  main{display:grid;grid-template-columns:auto 360px;grid-template-rows:auto 1fr;justify-content:center;gap:18px 44px;padding:20px;min-height:100vh}
+  .drop{grid-row:1/3;align-self:center}#dock,#clues{padding:0}#dock{align-self:end;padding-top:20px}
+  #clues{grid-template-columns:minmax(0,1fr);gap:12px;align-content:start;overflow-y:auto;max-height:calc(100vh - 250px)}
+  #clues button{min-height:36px;padding-block:7px 4px}
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>Zaynub's filet crochet crossword</h1>
+  <div class="drop"><div class="lace"><div class="cloth">
+    <canvas id="base" aria-hidden="true"></canvas><canvas id="top" aria-hidden="true"></canvas>
+    <div id="pad" tabindex="0" role="application" aria-label="Crossword grid. Type letters, move with the arrow keys, press Enter for the next clue and Space to switch direction."></div>
+    <div id="cover"><button id="resume" type="button">Resume</button></div>
+  </div></div></div>
+  <div id="dock">
+    <div id="bar">
+      <button id="prev" type="button" aria-label="Previous clue"><svg viewBox="0 0 12 20" width="12" height="20" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10 2 2 10l8 8"/></svg></button>
+      <p aria-live="polite"><span id="which"></span><span id="clue"></span></p>
+      <button id="next" type="button" aria-label="Next clue"><svg viewBox="0 0 12 20" width="12" height="20" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m2 2 8 8-8 8"/></svg></button>
+    </div>
+    <p id="say" aria-live="polite"></p>
+    <div id="keys"></div>
+    <nav>
+      <button id="pause" type="button"><svg viewBox="0 0 12 14" width="12" height="14" fill="currentColor"><path class="bars" d="M1 1h3.5v12H1zM7.500 1H11v12H7.500z"/><path class="play" d="M1 0l11 7-11 7z"/></svg><span id="time">0:00</span></button>
+      <div class="pop"><button type="button" aria-haspopup="true" aria-expanded="false">Check</button><div class="menu" hidden>
+        <button type="button" data-check="letter">Check letter</button><button type="button" data-check="word">Check word</button><button type="button" data-check="puzzle">Check puzzle</button><button id="auto" type="button" role="switch" aria-checked="false">Auto-check</button></div></div>
+      <div class="pop"><button type="button" aria-haspopup="true" aria-expanded="false">Reveal</button><div class="menu" hidden>
+        <button type="button" data-reveal="letter">Reveal letter</button><button type="button" data-reveal="word">Reveal word</button><button type="button" data-reveal="puzzle">Reveal puzzle</button></div></div>
+      <button id="clear" type="button">Clear</button>
+      <button id="view" type="button">See the grid</button>
+      <button id="new" type="button">New puzzle</button>
+    </nav>
+  </div>
+  <section id="clues">
+    <div><h2>Across</h2><ol id="across"></ol></div>
+    <div><h2>Down</h2><ol id="down"></ol></div>
+  </section>
+</main>
+<script>
+{
+/* ───────── Edit these to personalise ───────── */
+const NAME = 'ZAYNUB';                       // up to 7 letters, worked across the top
+const MESSAGE = ['HAPPY', 'BIRTHDAY'];       // big lines, up to 8 letters each
+const SIGNOFF = 'WITH LOVE';                 // small line, up to 15 letters
+/* Answers and clues, grouped by the picture they fill in. Every puzzle takes at least
+   one from each group, so keep all ten groups. Answers: 10 letters at most, spaces are fine.
+   The first one in each group makes up the very first puzzle. */
+const BANK = {
+  city: [['New York', 'Future home address, if all goes to plan'], ['Brooklyn', 'Borough with a famous bridge'], ['Subway', 'It turns up the moment you give up on it'], ['Bagel', 'Breakfast with a hole in it'], ['Broadway', 'Where the curtain goes up eight times a week'], ['Harlem', 'Home of the Apollo Theater'], ['Taxi', 'Yellow ride'], ['SoHo', 'Cast-iron buildings, dangerous shopping'], ['High Line', 'Park on an old elevated railway']],
+  cat: [['Cat', 'Small, furry and completely in charge'], ['Whiskers', 'Face feelers'], ['Purr', 'Sound of approval'], ['Kitten', 'Tiny troublemaker'], ['Catnap', 'Short sleep'], ['Paws', 'Toe bean holders'], ['Meow', 'Demand for dinner, perhaps'], ['Tabby', 'Striped coat']],
+  scales: [['Lawyer', 'You, very soon. No objections'], ['Objection', 'Courtroom interruption'], ['Judge', 'One with a robe and the final word'], ['Verdict', 'What the jury returns with'], ['Gavel', 'Order! Order! instrument'], ['Bar exam', 'Last big test before you can practice'], ['Jury', 'Twelve people, usually'], ['Court', 'Where you will rest your case'], ['Brief', 'Legal document that is rarely short'], ['Esquire', 'Fancy ending to your future name']],
+  noodles: [['Thai food', 'Pad see ew, green curry, mango sticky rice'], ['Pad Thai', 'Noodles with peanuts, lime and tamarind'], ['Curry', 'It comes in green, red and massaman'], ['Satay', 'Skewers with peanut sauce'], ['Basil', 'Holy herb in pad kra pao'], ['Tom yum', 'Hot and sour soup'], ['Lemongrass', 'Citrusy stalk in many a Thai soup'], ['Papaya', 'Green fruit in som tum'], ['Coconut', 'Its milk makes the curry creamy']],
+  dancer: [['Dancing', 'What happens the second your song comes on'], ['Bhangra', 'High-energy Punjabi dance'], ['Twirl', 'What a good skirt is made for'], ['Garba', 'Gujarati dance done in circles'], ['Encore', 'One more song!'], ['Kathak', 'Classical dance with spins and ankle bells'], ['Rhythm', 'You have either got it or you have not'], ['Spin', 'Go round and round']],
+  music: [['Bollywood', 'Its playlists come with their own choreography'], ['Tabla', 'Pair of hand drums'], ['Mumbai', 'Home of Hindi cinema'], ['Duet', 'Love song for two'], ['Sitar', 'Long-necked string instrument'], ['Playback', 'Kind of singer an actor lip-syncs to'], ['Chorus', 'The part everyone knows'], ['Lehenga', 'Full skirt for a big dance number'], ['Melody', 'Tune stuck in your head']],
+  dress: [['Ganni', 'Copenhagen label with a claim on your closet'], ['Cardigan', 'Button-up knit'], ['Leopard', 'Spotty print that counts as a neutral'], ['Collar', 'The bigger the better, on a blouse'], ['Gingham', 'Picnic blanket check'], ['Denmark', 'Where your favorite label is from'], ['Boots', 'Cowboy footwear, or a good pairing with a dress'], ['Closet', 'It is full, yet there is nothing to wear']],
+  eyelet: [['Eyelet', 'Fabric full of holes, on purpose'], ['Lace', 'Delicate openwork trim'], ['Crochet', 'Craft with one hook, and the look of this puzzle'], ['Scallop', 'Wavy edge, or a shellfish'], ['Ruffle', 'Frilly strip on a hem'], ['Blouse', 'Dressy top'], ['Cotton', 'Soft fabric that grows on a plant'], ['Skirt', 'It might be mini, midi or maxi'], ['Linen', 'It wrinkles beautifully in summer']],
+  talk: [['Deep talks', 'Your kind of game: big questions, no small answers'], ['Question', 'Every good conversation game starts with one'], ['Truth', 'Alternative to dare'], ['Secrets', 'Things told after midnight'], ['Dreams', 'Big plans, or what happens when you sleep'], ['Hot seat', 'Where you sit to answer everything'], ['Honest', 'Telling it like it is'], ['Story', 'It starts with "So, you will never guess..."'], ['Listen', 'What a good friend does']],
+  dinner: [['Dinner', 'Best excuse to book somewhere nice'], ['Dessert', 'There is always room for it'], ['Menu', 'You looked it up before you got there'], ['Candle', 'Mood lighting, or a birthday cake topper'], ['Bistro', 'Cozy French restaurant'], ['Toast', 'Raise a glass, or burn some bread'], ['Chef', 'Person to send compliments to'], ['Napkin', 'It goes in your lap'], ['Appetizer', 'First thing to share']],
+};
+/* ────────────────────────────────────────────── */
+
+const $ = id => document.getElementById(id);
+const COLS = 10, ROWS = 12, C = 10, B = 9;   // most squares across/down, blocks per square, border depth
+const MOST = 14;                             // most answers in one puzzle
+const X = 'fill', GHOST = '#f0dcd8', PENCIL = '#b5606e', WINE = '#5e1826', CLOTH = '#fdfaf3';
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+const FONT = Object.fromEntries(`A01110100011000111111100011000110001
+B11110100011000111110100011000111110
+C01110100011000010000100001000101110
+D11110100011000110001100011000111110
+E11111100001000011110100001000011111
+F11111100001000011110100001000010000
+G01110100011000010111100011000101110
+H10001100011000111111100011000110001
+I01110001000010000100001000010001110
+J00111000100001000010000101001001100
+K10001100101010011000101001001010001
+L10000100001000010000100001000011111
+M10001110111010110101100011000110001
+N10001110011010110011100011000110001
+O01110100011000110001100011000101110
+P11110100011000111110100001000010000
+Q01110100011000110001101011001001101
+R11110100011000111110101001001010001
+S01111100001000001110000010000111110
+T11111001000010000100001000010000100
+U10001100011000110001100011000101110
+V10001100011000110001100010101000100
+W10001100011000110101101011101110001
+X10001100010101000100010101000110001
+Y10001100010101000100001000010000100
+Z11111000010001000100010001000011111`.split('\n').map(l => [l[0], l.slice(1)]));
+
+const ART = {
+scales:`........Y........
+.......YYY.......
+..YYYYYYYYYYYYY..
+..Y.....Y.....Y..
+.Y.Y....Y....Y.Y.
+.Y.Y....Y....Y.Y.
+Y...Y...Y...Y...Y
+Y...Y...Y...Y...Y
+BBBBB...Y...BBBBB
+.BBB....Y....BBB.
+........Y........
+........Y........
+........Y........
+.......YYY.......
+......BBBBB......
+....BBBBBBBBB....`,
+noodles:`.............T...T.
+............T...T..
+...........T...T...
+..........T...T....
+....YYYOYTYYYTY....
+..YYOYYGGYYTYYYOY..
+.YYGYYRRYYYYRYGGYY.
+BBBBBBBBBBBBBBBBBBB
+BBBBWBBBBWBBBBWBBBB
+.BBWLWBBWLWBBWLWBB.
+.BBBWBBBBWBBBBWBBB.
+..BBBBBBBBBBBBBBB..
+...BBBBBBBBBBBBB...
+.....BBBBBBBBB.....
+......LLLLLLL......`,
+dancer:`..S....KKK.......
+..S...KKKKK......
+...S..KSSSK......
+...S..KSSSK...S..
+....S..SSSK..S...
+.....S..SK..S....
+......RRRRRS.....
+.......RRRK......
+.......SSSK......
+......YYYYY......
+.....VVVVVVV.....
+....VVYVVVYVV....
+...VVVVVVVVVVV...
+..VVYVVVYVVVYVV..
+.VVVVVVVVVVVVVVV.
+YYYYYYYYYYYYYYYYY
+.....SS...SS.....`,
+music:`.....RRRRRRRRRR..
+.....RRRRRRRRRR..
+.....RRRRRRRRRR..
+.....R........R..
+.....R...Y....R..
+.....R..OYO...R..
+.....R.YYRYY..R..
+.....R..OYO...R..
+.....R...Y....R..
+..RRRR.....RRRR..
+.RRRRR....RRRRR..
+.RRRRR....RRRRR..
+..RRR......RRR...`,
+dress:`.....X.....X.....
+....XX.....XX....
+..XXXX.....XXXX..
+.XXXXXX...XXXXXX.
+XXXXXXXXXXXXXXXXX
+XXXX.XXXXXXX.XXXX
+.XX..XXXXXXX..XX.
+......XXXXX......
+......XXXXX......
+.................
+.....XXXXXXX.....
+....XXX.X.XXX....
+....XXXXXXXXX....
+...XX.XXXXX.XX...
+..XXXXXXXXXXXXX..
+..XX.XXX.XXX.XX..
+.XXXXXXXXXXXXXXX.
+XXXXXXXXXXXXXXXXX
+X.X.X.X.X.X.X.X.X`,
+talk:`.EEEEEEEEEEEE......
+EEEEEEEEEEEEEE.....
+EEEEWWEWWEEEEE.....
+EEEEWWWWWEEEEE.....
+EEEEEWWWEEEEEE.....
+EEEEEEWEEEEEEE.....
+EEEEEEEEEEEEEE.....
+.EEEEEEEEEEEE......
+..EEE.PPPPPPPPPPPP.
+.EE..PPPPPPPPPPPPPP
+.....PPPWWPPWWPPWWP
+.....PPPWWPPWWPPWWP
+.....PPPPPPPPPPPPPP
+......PPPPPPPPPPPP.
+..............PPP..
+................PP.`,
+dinner:`.........Y.........
+........YYY........
+.........Y.........
+......NNNNNNN......
+....NNNNNNNNNNN....
+...NNWWNNNNNNNNN...
+..NNWWNNNNNNNNNNN..
+..NWWNNNNNNNNNNNN..
+.NNWNNNNNNNNNNNNNN.
+.NNNNNNNNNNNNNNNNN.
+.NNNNNNNNNNNNNNNNN.
+YYYYYYYYYYYYYYYYYYY
+..YYYYYYYYYYYYYYY..`,
+cat:`..K.....K.......
+..KK...KK.......
+..KPK.KPK.......
+..KKKKKKK.......
+.KKKKKKKKK......
+.KKYKKKYKK......
+.KKKKPKKKK......
+..KKKKKKK.....K.
+...RRRRR.....KKK
+...KRYRK......KK
+..KKKKKKKK....KK
+.KKKKKKKKKK...KK
+.KKKKKKKKKKK.KKK
+.KKKWKKKKKKKKKK.
+.KKWWWKKKKKKKKK.
+.KKWKWKKKKKKKK..
+.WW..WWKKKKKK...`};
+
+/* One colour only, so detail comes from blocks left open.
+   open: letters left white. gap: [a, b] leaves a white seam on a wherever it touches b. */
+const RULES = {noodles: {open: 'WLOGR'}, dancer: {open: 'Y'}, talk: {open: 'W', gap: 'PE'}, dinner: {open: 'W', gap: 'NY'}};
+const artPts = k => {
+  const g = ART[k].split('\n'), {open = '', gap = '  '} = RULES[k] || {}, at = (x, y) => g[y]?.[x];
+  return g.flatMap((r, y) => [...r].flatMap((c, x) => c === '.' || open.includes(c) ||
+    c === gap[0] && [[0,1],[0,-1],[1,0],[-1,0]].some(([a, b]) => at(x + a, y + b) === gap[1]) ? [] : [[x, y]]));
+};
+const eyeletPts = () => {                     // a broderie anglaise flower
+  const p = [];
+  for (let y = -9; y <= 9; y++) for (let x = -9; x <= 9; x++) {
+    const r = Math.hypot(x, y), a = Math.atan2(y, x);
+    if (r > 8.2 + .9 * Math.cos(8 * a)) continue;
+    if (Math.abs(Math.cos(4 * a)) > .55 && r > 3 && r < 6.6 || r > .5 && r < 1.8) continue;
+    p.push([x + 9, y + 9]);
+  }
+  return p;
+};
+/* A drawing board: each new shape cuts a one-block white outline around itself,
+   which is how filet crochet separates things that overlap. */
+function board() {
+  const on = new Map(), key = (x, y) => x + ',' + y, by = {};
+  const add = (tag, test, x0, y0, x1, y1, seam = 1) => {
+    const p = [];
+    for (let y = Math.floor(y0); y <= y1; y++) for (let x = Math.floor(x0); x <= x1; x++) { const v = test(x, y); if (v !== undefined && v !== false) p.push([x, y, v]); }
+    if (seam) for (const [x, y] of p) for (const [a, b] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]]) on.delete(key(x + a, y + b));
+    for (const [x, y, v] of p) if (v === 0) on.delete(key(x, y)); else on.set(key(x, y), [x, y, tag]);
+  };
+  const t = {
+    add,
+    leaf(x, y, deg, L = 10, w = 2.6) { const c = Math.cos(deg * Math.PI / 180), s = Math.sin(deg * Math.PI / 180);
+      add('f', (u, v) => { const a = (u - x) * c + (v - y) * s, b = -(u - x) * s + (v - y) * c; return a >= 0 && a <= L && Math.abs(b) <= w * Math.sin(Math.PI * Math.min(1, (a + .6) / (L + .6)) ** .8) + .15; }, x - L - 1, y - L - 1, x + L + 1, y + L + 1); },
+    vine(x1, y1, cx, cy, x2, y2) { const q = new Set(); for (let i = 0; i <= 120; i++) { const t = i / 120, m = 1 - t; q.add(key(Math.round(m * m * x1 + 2 * m * t * cx + t * t * x2), Math.round(m * m * y1 + 2 * m * t * cy + t * t * y2))); }
+      add('f', (u, v) => q.has(key(u, v)), Math.min(x1, cx, x2), Math.min(y1, cy, y2), Math.max(x1, cx, x2), Math.max(y1, cy, y2), 0); },
+    rose(x, y, R = 9, turn = 0) { add('f', (u, v) => { const r = Math.hypot(u - x, v - y), a = Math.atan2(v - y, u - x) + turn; if (r > R + .7 * Math.cos(5 * a)) return;
+      const k = ((a % 6.283) + 6.283) % 6.283, s1 = 1.2 + k * .42, s2 = s1 + 2.64; return Math.abs(r - s1) < .52 || Math.abs(r - s2) < .52 && k < 4.6 ? 0 : 1; }, x - R - 1, y - R - 1, x + R + 1, y + R + 1); },
+    bloom(x, y, R = 6.5, turn = -90) { for (let i = 0; i < 5; i++) { const a = (turn + i * 72) * Math.PI / 180, px = x + Math.cos(a) * R * .62, py = y + Math.sin(a) * R * .62, pr = R * .46; add('f', (u, v) => Math.hypot(u - px, v - py) <= pr, px - pr - 1, py - pr - 1, px + pr + 1, py + pr + 1); }
+      add('f', (u, v) => { const r = Math.hypot(u - x, v - y); return r <= 2.3 ? (r < 1.2 ? 1 : 0) : undefined; }, x - 3, y - 3, x + 3, y + 3, 0); },
+    sprig(x, y, dir) { t.vine(x, y, x + dir * 6, y - 1, x + dir * 10, y - 9); for (const [a, b, d] of [[3, -1, -70], [6, -3, 20], [8, -5, -110], [10, -9, -60]]) t.leaf(x + dir * a, y + b, dir > 0 ? d : 180 - d, 5, 1.5); },
+    points: tag => [...on.values()].filter(p => p[2] === tag),
+  };
+  return t;
+}
+/* The centrepiece: a cat in a basket of flowers. x runs from the middle, 46 blocks tall. */
+function basketPts(w) {
+  const b = board(), {add, leaf, vine, rose, bloom, sprig} = b, half = w / 2, both = f => { f(1); f(-1); };
+  const L = (x, y, d, deg, n, k) => leaf(x * d, y, d > 0 ? deg : 180 - deg, n, k);
+  both(d => {
+    if (w > 120) {
+      vine(44 * d, 27, 52 * d, 14, 64 * d, 13); vine(46 * d, 36, 58 * d, 44, 68 * d, 36);
+      L(49, 18, d, -80, 9, 2.4); L(57, 14, d, 70, 8, 2.2); L(52, 39, d, 70, 7, 2); L(60, 41, d, -60, 9, 2.4); L(66, 37, d, -80, 8, 2.2); L(60, 12, d, -60, 9, 2.4);
+      rose(55 * d, 28, 8, d); bloom(66 * d, 21, 5.6, -90);
+    }
+    vine(22 * d, 24, 30 * d, 8, 42 * d, 7); vine(24 * d, 34, 34 * d, 46, 44 * d, 40);
+    L(24, 17, d, -100, 11, 2.8); L(29, 12, d, -60, 9, 2.4); L(36, 8, d, 60, 7, 2); L(40, 7, d, -25, 7, 2);
+    L(27, 38, d, 95, 8, 2.2); L(32, 41, d, -20, 9, 2.4); L(40, 42, d, 10, 7, 2); L(34, 27, d, 5, 12, 2.8);
+    bloom(38 * d, 17, 7, d > 0 ? -90 : -54); bloom(39 * d, 35, 6.4, d > 0 ? -60 : -90);
+  });
+  // handle: a beaded arch
+  add('f', (x, y) => { const r = y <= 17 ? Math.hypot(x, (y - 17)) : Math.abs(x); if (y > 30 || r < 14.5 || r > 17.6) return;
+    const s = y <= 17 ? Math.atan2(17 - y, Math.abs(x)) * 16 : 17 - y; return Math.abs(r - 16) < .6 && ((Math.round(s) % 3) + 3) % 3 === 1 ? 0 : 1; }, -19, -1, 19, 30);
+  // cat
+  const tri = (x, y, [ax, ay], [bx, by], [cx, cy]) => { const s = (px, py, qx, qy) => (x - qx) * (py - qy) - (px - qx) * (y - qy), a = s(ax, ay, bx, by), c = s(bx, by, cx, cy), e = s(cx, cy, ax, ay); return !((a < 0 || c < 0 || e < 0) && (a > 0 || c > 0 || e > 0)); };
+  add('cat', (x, y) => Math.hypot(x / 11, (y - 33) / 11) <= 1 && y < 34, -12, 20, 12, 33);
+  const face = new Set(['-5,15','-4,15','-4,14','-3,15','3,15','4,15','4,14','5,15','-1,18','0,18','1,18','0,19','-1,20','1,20','-2,20','2,20','-8,18','-7,18','-9,17','7,18','8,18','9,17','-8,20','-7,20','7,20','8,20','-7,8','-7,9','-6,9','7,8','7,9','6,9']);
+  add('cat', (x, y) => { if (!(Math.hypot(x / 10.4, (y - 15.5) / 8) <= 1 || tri(x, y, [-9.5, 3.6], [-10, 13], [-2, 8.5]) || tri(x, y, [9.5, 3.6], [10, 13], [2, 8.5]))) return; return face.has(x + ',' + y) ? 0 : 1; }, -12, 2, 12, 25);
+  // basket: rim, then weave
+  add('f', (x, y) => { const hw = 19 - (y - 31) * .42; if (y < 30 || y > 45) return; if (y < 33) return Math.abs(x) > 20 ? undefined : y === 31 && ((x % 3) + 3) % 3 === 0 ? 0 : 1;
+    if (Math.abs(x) > hw) return; if (y === 33) return 0; if (y >= 44) return 1; const n = y - 34, row = n / 3 | 0; return n % 3 === 2 || (((x + row * 3) % 6) + 6) % 6 === 0 ? 0 : 1; }, -21, 30, 21, 45);
+  both(d => { add('cat', (x, y) => Math.hypot((x - 6 * d) / 3.2, (y - 31) / 2.9) <= 1 ? (y > 31 && (x - 6 * d === 1 || x - 6 * d === -1) ? 0 : 1) : undefined, 6 * d - 4, 27, 6 * d + 4, 35); });
+  both(d => { rose(25 * d, 27, 8.6, d > 0 ? 0 : 2); });
+  bloom(-16, 36, 5, -90); leaf(12, 38, 25, 8, 2.2); leaf(13, 37, -5, 7, 2);
+  const keep = t => b.points(t).filter(([x, y]) => x >= -half && x < half && y >= 0 && y < 46);
+  return {flowers: keep('f'), cat: keep('cat').sort((a, b) => b[1] - a[1])};
+}
+const cityPts = w => {                        // skyline, 26 blocks tall
+  const b = board(), mid = Math.floor(w / 2);
+  const box = (x, bw, h, win) => b.add('f', (u, v) => { const i = u - x, j = 25 - v; return win && i % 2 && j % 3 === 1 && j < h - 1 && i < bw - 1 ? 0 : 1; }, x, 26 - h, x + bw - 1, 25);
+  // a stepped tower: tiers are [inset width, height], joined into one silhouette
+  const tower = (c, tiers) => b.add('f', (u, v) => { const d = Math.abs(u - c), j = 25 - v; if (!tiers.some(([hw, h]) => d <= hw && j < h)) return;
+    return d % 2 && d < tiers[0][0] && j % 3 === 1 && j < tiers[0][1] - 1 ? 0 : 1; }, c - 6, 0, c + 6, 25);
+  for (const [x, bw, h, win] of [[-72,9,9],[-61,7,13,1],[-52,8,10],[-41,7,15,1],[-30,7,12],[-12,7,14,1],[13,7,15,1],[28,9,12],[36,7,16,1],[46,7,11],[57,7,14,1],[66,7,9,1]]) box(x, bw, h, win);
+  box(-66,7,10,1); box(-47,7,12,1);
+  box(-26,7,10,1); box(-9,7,9,1); box(-1,7,12,1);
+  tower(-32, [[3, 14], [2, 19], [0, 25]]);                      // One World Trade
+  tower(-16, [[4, 11], [3, 16], [1, 20], [0, 26]]);             // Empire State
+  tower(10, [[4, 13], [3, 16], [2, 18], [1, 21], [0, 25]]);     // Chrysler
+  box(16,7,10,1); box(24,7,13,1); box(42,7,9,1); box(51,7,12,1); box(61,7,10,1);
+  return b.points('f').map(([x, y]) => [x + mid, y]).filter(a => a[0] >= 0 && a[0] < w).sort((a, b) => a[0] - b[0] || b[1] - a[1]);
+};
+
+/* ── making a crossword ── */
+const bank = Object.entries(BANK).map(([art, list]) => list.map(([label, clue]) => {
+  const parts = label.split(/[^A-Za-z]+/).filter(Boolean);
+  return {label, art, text: parts.join('').toUpperCase(), clue: parts.length > 1 ? `${clue} (${parts.map(p => p.length)})` : clue};
+}));
+const rng = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+/* One attempt: interlock every word in `main`, then squeeze in a few from `extra`. */
+function attempt(main, extra, r) {
+  const g = new Map(), key = (x, y) => x + ',' + y, put = [];
+  let x0 = 0, y0 = 0, x1 = 0, y1 = 0, cross = 0;
+  const place = (w, x, y, d) => { [...w.text].forEach((c, i) => g.set(key(x + (d ? 0 : i), y + (d ? i : 0)), c)); const L = w.text.length - 1;
+    x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x + (d ? 0 : L)); y1 = Math.max(y1, y + (d ? L : 0)); put.push({w, x, y, d}); };
+  const fit = w => {
+    const L = w.text.length; let best = null;
+    for (const [k, c] of g) for (let i = 0; i < L; i++) if (w.text[i] === c) for (const d of [0, 1]) {
+      const [cx, cy] = k.split(',').map(Number), x = cx - (d ? 0 : i), y = cy - (d ? i : 0), dx = d ? 0 : 1, dy = d;
+      if (Math.max(x1, x + dx * (L - 1)) - Math.min(x0, x) >= COLS || Math.max(y1, y + dy * (L - 1)) - Math.min(y0, y) >= ROWS) continue;
+      if (g.has(key(x - dx, y - dy)) || g.has(key(x + dx * L, y + dy * L))) continue;
+      let n = 0, ok = true;
+      for (let j = 0; j < L && ok; j++) { const a = x + dx * j, b = y + dy * j, v = g.get(key(a, b));
+        if (v) { ok = v === w.text[j]; n++; } else ok = !g.has(key(a + dy, b + dx)) && !g.has(key(a - dy, b - dx)); }
+      const s = n + r(); if (ok && n < L && (!best || s > best[0])) best = [s, x, y, d];
+    }
+    if (best) { cross += best[0] | 0; place(w, best[1], best[2], best[3]); }
+    return !!best;
+  };
+  const rest = main.map(w => [w.text.length + r() * 5, w]).sort((a, b) => b[0] - a[0]).map(a => a[1]);
+  place(rest.shift(), 0, 0, r() < .5 ? 1 : 0);
+  for (let stuck = 0; rest.length && stuck < rest.length;) { const w = rest.shift(); if (fit(w)) stuck = 0; else { rest.push(w); stuck++; } }
+  if (!rest.length) for (const w of extra) { if (put.length >= MOST) break; fit(w); }
+  return {score: -100 * rest.length + 6 * put.length + 2 * cross, put: put.map(p => ({...p, x: p.x - x0, y: p.y - y0})), cols: x1 - x0 + 1, rows: y1 - y0 + 1, rest};
+}
+/* Puzzle 0 uses the first answer in every group; later numbers work through the rest,
+   never repeating a main answer two puzzles running. The same number always gives the same puzzle. */
+function build(id) {
+  const pick = bank.map(list => id % list.length);
+  let best;
+  for (let turn = 0; turn < 60; turn++) {
+    const main = bank.map((list, i) => list[pick[i]]), r = rng((id + 1) * 7919 + turn); best = null;
+    for (let t = 0; t < 160; t++) {
+      const spare = bank.flat().filter(w => !main.some(m => m.text.includes(w.text) || w.text.includes(m.text))).map(w => [r(), w]).sort((a, b) => a[0] - b[0]).slice(0, 14).map(a => a[1]);
+      const a = attempt(main, spare, r); if (!best || a.score > best.score) best = a;
+    }
+    if (!best.rest.length) break;
+    if (turn > 3) for (const w of best.rest) { const i = bank.findIndex(l => l.includes(w)); pick[i] = (pick[i] + 1) % bank[i].length; }   // swap what would not fit
+  }
+  const {cols, rows, put} = best, sol = Array(cols * rows).fill(''), num = {};
+  put.sort((a, b) => a.y - b.y || a.x - b.x || a.d - b.d);
+  const entries = put.map(({w, x, y, d}) => { const at = [...w.text].map((c, i) => { const k = (y + (d ? i : 0)) * cols + x + (d ? 0 : i); sol[k] = c; return k; }); num[at[0]] ??= Object.keys(num).length + 1; return {...w, d, at, n: num[at[0]]}; });
+  return {cols, rows, sol, num, entries, missing: best.rest.map(w => w.label)};
+}
+let cols, rows, sol, num, entries, order, sig;
+function load(id) {
+  ({cols, rows, sol, num, entries} = build(id));
+  order = [...entries.filter(e => !e.d), ...entries.filter(e => e.d)];         // across, then down
+  sig = id + ':' + entries.map(e => e.text + e.at[0] + e.d).join();
+}
+
+/* ── state ── */
+const KEY = 'zay-crossword-v2';
+let id = 0, fill, sure, wrong, shown, auto = false, secs = 0, paused = false;   // sure: squares known to be right; shown: squares revealed
+let cur, active, done = false, message = false, hideAt = 0;
+let W, H, wide, gx, gy, ps, dpr, cells, spots, queue = [], frame = 0, sprites = {};
+const base = $('base').getContext('2d'), over = $('top').getContext('2d');
+const state = () => ({id, sig, fill, sure: [...sure], shown: [...shown], auto, secs});
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state())); } catch {} };
+const solved = e => e.at.every(k => sure.has(k));
+const full = e => e.at.every(k => fill[k]);
+const drawn = art => entries.filter(e => e.art === art).every(solved);           // a picture needs all of its answers
+const entryAt = (k, d) => entries.find(e => e.d === d && e.at.includes(k));
+
+/* ── mesh and blocks ── */
+function sprite(c) {
+  if (sprites[c]) return sprites[c];
+  const s = document.createElement('canvas'), q = s.getContext('2d'), l = Math.max(1, ps * .09), solid = c === X || c === PENCIL; s.width = s.height = ps;
+  q.fillStyle = c === X ? WINE : c || CLOTH; q.fillRect(0, 0, ps, ps);
+  if (solid && ps > 5) { q.fillStyle = '#ffffff12'; for (const x of [.3, .65]) q.fillRect(ps * x, 0, ps * .14, ps); }   // the posts of each treble
+  q.fillStyle = solid ? '#b0727a66' : c ? '#a8707066' : '#8a646455'; q.fillRect(0, 0, ps, l); q.fillRect(0, l, l, ps - l);
+  return sprites[c] = s;
+}
+const paint = (x, y) => base.drawImage(sprite(cells[y * W + x]), x * ps, y * ps);
+const put = (x, y, c) => { if (x >= 0 && y >= 0 && x < W && y < H) cells[y * W + x] = c; };
+/* work a list of blocks one after another over ms, starting after wait */
+function sew(pts, ms, wait = 0) {
+  if (calm) ms = wait = 0;
+  const t = performance.now() + wait;
+  pts.forEach(([x, y, c], i) => queue.push([t + ms * i / pts.length, x, y, c]));
+  queue.sort((a, b) => a[0] - b[0]); kick();
+}
+
+/* ── composing the cloth ── */
+const glyph = (ch, x, y, k = 1) => { const p = [], f = FONT[ch]; if (f) for (let i = 0; i < 35; i++) if (f[i] === '1')
+  for (let a = 0; a < k; a++) for (let b = 0; b < k; b++) p.push([x + i % 5 * k + a, y + (i / 5 | 0) * k + b, X]); return p; };
+const line = (s, cx, y, k) => [...s].flatMap((ch, i) => glyph(ch, Math.round(cx - (s.length * 6 - 1) * k / 2) + i * 6 * k, y, k));
+
+function border() {
+  const tile = ['########', '........', '...#....', '..###...', '.##.##.#', '..###...', '...#....'], p = [];
+  const run = (n, f) => { for (let t = 0; t < n; t++) tile.forEach((r, d) => [...r].forEach((c, i) => c === '#' && !(i === 7 && d && t === n - 1) && p.push([...f(B + t * 8 + i, d + 1), X]))); };
+  run((W - 2 * B) / 8, (u, d) => [u, d]); run((W - 2 * B) / 8, (u, d) => [u, H - 1 - d]);
+  run((H - 2 * B) / 8, (u, d) => [d, u]); run((H - 2 * B) / 8, (u, d) => [W - 1 - d, u]);
+  const corner = ['########', '#.......', '#..#.#..', '#.#####.', '#..###..', '#.#####.', '#..#.#..', '#.......'];
+  for (const fx of [0, 1]) for (const fy of [0, 1]) corner.forEach((r, j) => [...r].forEach((c, i) => c === '#' && p.push([fx ? W - 2 - i : 1 + i, fy ? H - 2 - j : 1 + j, X])));
+  return p;
+}
+const HOLES = new Set(['5,2','5,3','5,7','5,8','2,5','3,5','7,5','8,5','3,3','7,3','3,7','7,7']);   // eyelet flower in every blank square
+function squarePts(k) {
+  const x = gx + k % cols * C, y = gy + (k / cols | 0) * C, p = [];
+  if (!sol[k]) { for (let j = 0; j < C; j++) for (let i = 0; i < C; i++) p.push([x + i, y + j, HOLES.has(i + ',' + j) ? null : X]); return p; }
+  const bg = done ? null : k === cur ? '#f0b3ab' : active.at.includes(k) ? '#fbe4da' : null, ink = sure.has(k) ? X : PENCIL;
+  const on = new Set(fill[k] ? glyph(fill[k], x + 4, y + 2).map(a => a[0] + ',' + a[1]) : []);
+  for (let j = 0; j < C; j++) for (let i = 0; i < C; i++) p.push([x + i, y + j, !i || !j ? X : on.has((x + i) + ',' + (y + j)) ? ink : bg]);
+  return p;
+}
+const gridPts = () => {
+  const p = sol.flatMap((_, k) => squarePts(k)), w = cols * C, h = rows * C;
+  for (let i = 0; i <= w; i++) p.push([gx + i, gy + h, X]); for (let j = 0; j < h; j++) p.push([gx + w, gy + j, X]);
+  return p;
+};
+const squares = ks => { if (message) return; for (const k of ks) for (const [x, y, c] of squarePts(k)) { put(x, y, c); paint(x, y); } };
+const areaPts = () => { const p = []; for (let y = 0; y <= ROWS * C; y++) for (let x = 0; x <= COLS * C; x++) p.push([(W - COLS * C) / 2 + x, B + 64 + y, null]); return p; };
+function finale() {
+  const cx = W / 2, top = B + 64, p = [];
+  MESSAGE.forEach((s, i) => p.push(...line(s, cx, top + 16 + i * 21, 2)));
+  const b = board(); b.vine(-40, 70, -20, 62, 0, 70); b.vine(0, 70, 20, 78, 40, 70);
+  for (const [x, y, a] of [[-38, 69, -50], [-32, 67, 60], [-20, 66, -60], [38, 71, -130], [31, 73, -60], [20, 74, 100]]) b.leaf(x, y, a, 7, 2);
+  b.rose(0, 70, 8); b.bloom(-27, 67, 5.4); b.bloom(27, 73, 5.4);
+  p.push(...b.points('f').map(([x, y]) => [cx + x, top + y, X]), ...line(SIGNOFF, cx, top + 93, 1));
+  return p;
+}
+function compose() {
+  queue = [];
+  const iw = wide ? 152 : 104, ih = wide ? 216 : 256;
+  W = iw + 2 * B; H = ih + 2 * B;
+  gx = Math.floor((W - cols * C) / 2); gy = B + 64 + Math.floor((ROWS - rows) * C / 2);
+  cells = Array(W * H).fill(null);
+  border().forEach(a => put(...a));
+  line(NAME, W / 2, B + 1, 2).forEach(a => put(...a));
+  if (wide) for (const d of [1, -1]) { const b = board(); b.vine(40 * d, 8, 50 * d, 2, 66 * d, 8); for (const [x, y, a] of [[46, 6, -40], [52, 5, 50], [58, 6, -40]]) b.leaf(x * d, y, d > 0 ? a : 180 - a, 6, 1.8); b.leaf(65 * d, 8, d > 0 ? 10 : 170, 6, 1.8); b.points('f').forEach(([x, y]) => put(W / 2 + x, B + y, X)); }
+
+  // where every picture goes
+  spots = {};
+  const pic = basketPts(iw), at = ([x, y]) => [W / 2 + x, B + 16 + y, X];
+  pic.flowers.map(at).forEach(a => put(...a));
+  spots.cat = pic.cat.map(at);
+  spots.city = cityPts(iw).map(([x, y]) => [x + B, H - B - 26 + y, X]);
+  ['scales', 'noodles', 'dancer', 'music', 'dress', 'eyelet', 'talk', 'dinner'].forEach((k, i) => {
+    const p = k === 'eyelet' ? eyeletPts() : artPts(k), w = Math.max(...p.map(a => a[0])) + 1, h = Math.max(...p.map(a => a[1])) + 1;
+    const cx = wide ? (i % 2 ? W - B - 12 : B + 12) : B + 13 + i % 4 * 26;
+    const cy = wide ? B + 64 + 16 + (i >> 1) * 29.5 : B + 64 + ROWS * C + 13 + (i >> 2) * 20;
+    spots[k] = p.map(([x, y]) => [Math.round(cx - w / 2) + x, Math.round(cy - h / 2) + y, X]);
+  });
+  for (const art in spots) spots[art].forEach(([x, y, c]) => put(x, y, drawn(art) ? c : GHOST));
+  (message ? finale() : gridPts()).forEach(a => put(...a));
+}
+function layout() {
+  const vw = document.documentElement.clientWidth, vh = innerHeight, side = vw >= 1060;
+  wide = vw >= 600; compose();
+  dpr = Math.min(devicePixelRatio || 1, 3);
+  let w = vw - (wide ? 66 : 50) - (side ? 400 : 0);
+  if (wide) w = Math.min(w, Math.max(600, (vh - 84) * W / H), 1000);
+  ps = Math.max(2, dpr >= 2 ? Math.round(w * dpr / W) : Math.floor(w * dpr / W));
+  if (dpr < 2) w = ps * W / dpr;
+  for (const c of [$('base'), $('top')]) { c.width = W * ps; c.height = H * ps; }
+  $('base').style.width = w + 'px'; $('base').style.height = w * H / W + 'px';
+  Object.assign($('pad').style, {left: gx * 100 / W + '%', top: gy * 100 / H + '%', width: cols * C * 100 / W + '%', height: rows * C * 100 / H + '%'});
+  sprites = {};
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) paint(x, y);
+  overlay();
+}
+function overlay() {                         // clue numbers, and a slash through letters Check found wrong
+  const q = over; q.clearRect(0, 0, W * ps, H * ps);
+  if (message && performance.now() >= hideAt) return;
+  q.fillStyle = WINE; q.font = `600 ${ps * 3.7}px "Josefin Sans","Century Gothic",sans-serif`; q.textBaseline = 'top';
+  for (const k in num) q.fillText(num[k], (gx + k % cols * C + 1.4) * ps, (gy + (k / cols | 0) * C + 1.6) * ps);
+  for (const k of shown) { const x = gx + (k % cols + 1) * C - .6, y = gy + (k / cols | 0) * C + 1.4; q.beginPath(); q.moveTo((x - 2) * ps, y * ps); q.lineTo(x * ps, y * ps); q.lineTo(x * ps, (y + 2) * ps); q.fill(); }
+  q.strokeStyle = '#b3263f'; q.lineWidth = ps * .9; q.lineCap = 'round';
+  for (const k of wrong) { const x = gx + k % cols * C, y = gy + (k / cols | 0) * C; q.beginPath(); q.moveTo((x + 2) * ps, (y + 9) * ps); q.lineTo((x + 9) * ps, (y + 2) * ps); q.stroke(); }
+}
+function tick() {
+  frame = 0; const t = performance.now();
+  let i = 0; while (i < queue.length && queue[i][0] <= t) { const [, x, y, c] = queue[i++]; put(x, y, c); paint(x, y); }
+  if (i) queue.splice(0, i);
+  overlay(); if (queue.length) kick();
+}
+function kick() { frame ||= requestAnimationFrame(tick); }
+
+/* ── moving around ── */
+const say = s => $('say').textContent = s;
+const esc = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+function select(k, e) {
+  const old = active ? active.at : [];
+  cur = k; active = e || entryAt(k, active?.d ?? 0) || entryAt(k, 1) || entryAt(k, 0);
+  squares([...old, ...active.at]); overlay(); showClue();
+}
+function showClue() {
+  if (done) return;
+  $('which').textContent = `${active.n} ${active.d ? 'down' : 'across'}`; $('clue').textContent = active.clue;
+  const box = $('clues'), now = box.querySelector(`[data-i="${order.indexOf(active)}"]`);
+  if (now && box.scrollHeight > box.clientHeight + 4) { const a = now.getBoundingClientRect(), b = box.getBoundingClientRect(); if (a.top < b.top || a.bottom > b.bottom) box.scrollTop += a.top - b.top - 40; }
+  document.querySelectorAll('#clues button').forEach(b => { const e = order[b.dataset.i]; b.classList.toggle('now', e === active); b.classList.toggle('on', full(e)); b.querySelector('.sr').textContent = full(e) ? 'filled in' : ''; });
+}
+const firstGap = e => e.at.find(k => !fill[k]) ?? e.at.find(k => !sure.has(k)) ?? e.at[0];
+function step(n, skip) {                     // next or previous clue; skip passes over filled ones
+  const i = order.indexOf(active), N = order.length;
+  for (let j = 1; j <= N; j++) { const e = order[(i + n * j + N * j) % N]; if (!skip || !full(e)) return select(firstGap(e), e); }
+}
+/* marks squares right or wrong; pictures fill in as their answers are confirmed */
+function check(ks) {
+  const before = new Set(Object.keys(spots).filter(drawn)), bad = [];
+  for (const k of ks) if (fill[k]) { if (fill[k] === sol[k]) { sure.add(k); wrong.delete(k); } else { wrong.add(k); bad.push(k); } }
+  save(); squares(ks); overlay();
+  for (const art in spots) if (drawn(art) && !before.has(art)) sew(spots[art], Math.min(2200, 500 + spots[art].length * 6));
+  if (!done) showClue();
+  return bad.length;
+}
+function write(k, c) {
+  fill[k] = c; wrong.delete(k); say(''); save(); squares([k]);
+  if (auto && c) check([k]);
+  settle();
+}
+function settle() {                          // is the whole grid in?
+  if (done || !sol.every((s, i) => !s || fill[i])) return;
+  if (sol.every((s, i) => s === fill[i])) { check(sol.flatMap((s, k) => s ? [k] : [])); finish(); }
+  else say('The grid is full, but something is off. Try Check puzzle.');
+}
+function type(c) {
+  if (done || paused) return;
+  const e = active, i = e.at.indexOf(cur), was = full(e);
+  if (!sure.has(cur)) write(cur, c);
+  if (done) return;
+  const gap = e.at.slice(i + 1).find(k => !fill[k]) ?? (was ? undefined : e.at.find(k => !fill[k]));
+  if (gap !== undefined) select(gap, e);
+  else if (!was && entries.some(x => !full(x))) step(1, true);
+  else select(e.at[i + 1] ?? cur, e);
+}
+function erase() {
+  if (done || paused) return;
+  const i = active.at.indexOf(cur);
+  if (fill[cur] && !sure.has(cur)) return write(cur, ''), select(cur, active);
+  const back = active.at.slice(0, i).reverse().find(k => !sure.has(k));
+  if (back !== undefined) { write(back, ''); select(back, active); }
+}
+function move(dx, dy) {
+  let x = cur % cols, y = cur / cols | 0;
+  const d = dy ? 1 : 0;
+  while ((x += dx) >= 0 && x < cols && (y += dy) >= 0 && y < rows) if (sol[y * cols + x]) { const k = y * cols + x; return select(k, entryAt(k, d) || entryAt(k, 1 - d)); }
+}
+const clock = () => `${secs / 60 | 0}:${String(secs % 60).padStart(2, '0')}`;
+function finish() {
+  done = message = true; hideAt = performance.now() + (calm ? 0 : 2900); save();
+  for (const [x, y, c] of gridPts()) { put(x, y, c); paint(x, y); }
+  sew(areaPts().sort(() => Math.random() - .5), 1300, 2900); sew(finale(), 3200, 4400);
+  ui();
+}
+function ui() {
+  document.body.classList.toggle('done', done); document.body.classList.toggle('paused', paused);
+  $('time').textContent = clock(); $('auto').setAttribute('aria-checked', auto);
+  $('pause').setAttribute('aria-label', paused ? 'Resume timer' : 'Pause timer');
+  if (done) {
+    $('which').textContent = 'Happy birthday!'; $('clue').textContent = `Solved in ${clock()}${shown.size ? ` with ${shown.size} revealed` : ', no reveals'}`;
+    say(''); $('view').textContent = message ? 'See the grid' : 'See the message';
+    document.querySelectorAll('#clues button').forEach(b => { b.classList.add('on'); b.classList.remove('now'); });
+  } else showClue();
+}
+function listClues() {
+  for (const d of [0, 1]) $(d ? 'down' : 'across').innerHTML = order.map((e, i) => e.d !== d ? '' : `<li><button type="button" data-i="${i}"><b>${e.n}</b><span>${esc(e.clue)}</span><i class="sr"></i></button></li>`).join('');
+}
+/* on a phone, keep the grid clear of the keyboard */
+function reveal() {
+  if (wide) return; const r = $('pad').getBoundingClientRect(), dock = $('dock').getBoundingClientRect().top;
+  if (r.bottom > dock - 6) scrollBy({top: r.bottom - dock + 14, behavior: calm ? 'auto' : 'smooth'}); else if (r.top < 0) scrollBy({top: r.top - 10, behavior: calm ? 'auto' : 'smooth'});
+}
+
+$('pad').addEventListener('click', e => {
+  if (done || paused) return;
+  const r = $('pad').getBoundingClientRect(), f = (v, n) => Math.max(0, Math.min(n - 1, Math.floor(v * n)));
+  const k = f((e.clientY - r.top) / r.height, rows) * cols + f((e.clientX - r.left) / r.width, cols);
+  if (!sol[k]) return;
+  select(k, k === cur ? entryAt(k, 1 - active.d) || active : undefined); reveal();
+});
+addEventListener('keydown', e => {
+  if (e.key === 'Escape') return menus();
+  if (done || paused || e.ctrlKey || e.metaKey || e.altKey) return;
+  const onButton = e.target.closest?.('button'), arrow = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[e.key];
+  if (/^[a-z]$/i.test(e.key)) type(e.key.toUpperCase());
+  else if (e.key === 'Backspace') erase();
+  else if (arrow) move(...arrow);
+  else if (e.key === 'Enter' && !onButton) step(e.shiftKey ? -1 : 1);
+  else if (e.key === ' ' && !onButton) select(cur, entryAt(cur, 1 - active.d) || active);
+  else return;
+  e.preventDefault();
+});
+$('keys').innerHTML = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM<'].map(r => `<div>${[...r].map(c => c === '<' ? '<button type="button" data-k="<" aria-label="Delete" class="del"><svg viewBox="0 0 24 18" width="24" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M8 1h15v16H8L1 9zM12 6l6 6M18 6l-6 6"/></svg></button>' : `<button type="button" data-k="${c}">${c}</button>`).join('')}</div>`).join('');
+$('keys').addEventListener('click', e => { const k = e.target.closest('button')?.dataset.k; if (k) k === '<' ? erase() : type(k), reveal(); });
+$('clues').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || done || paused) return; const x = order[b.dataset.i]; say(''); select(firstGap(x), x); reveal(); });
+$('prev').addEventListener('click', () => step(-1));
+$('next').addEventListener('click', () => step(1));
+
+/* ── toolbar: Check and Reveal work on a letter, a word or the whole puzzle ── */
+const menus = open => document.querySelectorAll('.menu').forEach(m => { const on = m === open && m.hidden; m.hidden = !on; m.previousElementSibling.setAttribute('aria-expanded', on); });
+document.querySelectorAll('[aria-haspopup]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); menus(b.nextElementSibling); }));
+addEventListener('click', () => menus());
+const scope = s => s === 'letter' ? [cur] : s === 'word' ? active.at : sol.flatMap((c, k) => c ? [k] : []);
+let asked = '', until = 0;
+const confirmed = (what, text) => { if (asked === what && Date.now() < until) { asked = ''; return true; } asked = what; until = Date.now() + 5000; say(text); return false; };
+document.querySelectorAll('[data-check]').forEach(b => b.addEventListener('click', () => {
+  if (paused) return; const ks = scope(b.dataset.check), any = ks.some(k => fill[k]), bad = check(ks);
+  say(!any ? 'Nothing to check there yet.' : bad ? `${bad} wrong ${bad > 1 ? 'letters' : 'letter'}, crossed out.` : ks.every(k => fill[k]) ? 'Correct!' : 'All good so far.');
+}));
+document.querySelectorAll('[data-reveal]').forEach(b => b.addEventListener('click', () => {
+  if (paused || done) return; const s = b.dataset.reveal;
+  if (s === 'puzzle' && !confirmed('reveal', 'This fills in every answer. Choose Reveal puzzle again to go ahead.')) return;
+  const ks = scope(s).filter(k => !sure.has(k));
+  for (const k of ks) { if (fill[k] !== sol[k]) shown.add(k); fill[k] = sol[k]; wrong.delete(k); }
+  say(''); check(ks); settle();
+  if (!done && full(active)) step(1, true); else if (!done) select(firstGap(active), active);
+}));
+$('auto').addEventListener('click', () => { auto = !auto; if (auto) check(scope('puzzle')); save(); ui(); say(auto ? 'Auto-check is on. Letters are checked as you type.' : 'Auto-check is off.'); });
+$('clear').addEventListener('click', () => { if (fill.some(Boolean) && !confirmed('clear', 'This erases every letter. Press Clear again to go ahead.')) return; boot({id, auto}); say('Cleared.'); });
+$('new').addEventListener('click', () => { if (!done && fill.some(Boolean) && !confirmed('new', 'You will lose this grid. Press New puzzle again to go ahead.')) return; boot({id: id + 1, auto}); say('Here is a new one.'); });
+$('view').addEventListener('click', () => { message = !message; hideAt = 0; layout(); ui(); });
+const pause = p => { if (done) return; paused = p; ui(); if (!p) say(''); };
+$('pause').addEventListener('click', () => pause(!paused)); $('resume').addEventListener('click', () => pause(false));
+setInterval(() => { if (done || paused || document.hidden) return; secs++; $('time').textContent = clock(); if (secs % 5 === 0) save(); }, 1000);
+
+function boot(s) {
+  id = Number.isInteger(s?.id) && s.id >= 0 ? s.id : 0; load(id);
+  const same = s?.sig === sig && Array.isArray(s.fill) && s.fill.length === sol.length, set = a => new Set((same && Array.isArray(a) ? a : []).filter(k => sol[k] && fill[k] === sol[k]));
+  fill = same ? s.fill.map((c, i) => sol[i] && /^[A-Z]$/.test(c) ? c : '') : sol.map(() => '');
+  sure = set(s?.sure); shown = set(s?.shown); wrong = new Set(); auto = !!s?.auto; secs = same && s.secs > 0 ? s.secs | 0 : 0; paused = false;
+  done = message = entries.every(solved); hideAt = 0;
+  active = order.find(e => !full(e)) || order[0]; cur = firstGap(active);
+  save(); listClues(); layout(); ui();
+}
+let lastW = 0;
+addEventListener('resize', () => { const w = document.documentElement.clientWidth; if (w === lastW && w < 600) return; lastW = w; layout(); });
+document.fonts?.ready.then(() => W && overlay());
+let kept = null; try { kept = JSON.parse(localStorage.getItem(KEY)); } catch {}
+window.claude?.hot?.snapshot?.(state);
+const go = d => boot(d?.sig ? d : kept);
+window.claude?.hot?.ready ? window.claude.hot.ready(go) : go(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
